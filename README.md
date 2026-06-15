@@ -1,84 +1,60 @@
-lan
+# Sidekick Playwright
+
+AI Sidekick app built with LangGraph, LangChain tools, Playwright, and Gradio.
+
+## What this project does
+
+- Provides a Sidekick chat UI in Gradio.
+- Uses Playwright-powered tools for web interaction tasks.
+- Includes a live USD to INR exchange-rate tool.
+- Uses an evaluator loop to check whether the success criteria is met.
+
+## Quick start
+
+1. Create and activate a Python environment.
+2. Install dependencies.
+3. Install Playwright browser binaries.
+4. Run the app.
+
+### Windows commands
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\activate
+python -m pip install -e .
+python -m playwright install chromium
+python main.py
+```
+
+App URL is printed in terminal, typically:
+
+- http://127.0.0.1:7860
+
+## Environment
+
+Create a `.env` file with required keys, for example:
+
+```env
+OPENAI_API_KEY=your_key_here
+```
+
+## Sidekick guide
+
+For a focused guide on Sidekick behavior, inputs, and troubleshooting, see [sidekick.md](sidekick.md).
 
 ## Troubleshooting
 
-### Import Errors
+### Playwright browsers not found
 
-If you encounter import errors when running the project, install the missing packages using `uv add`:
-
-| Error | Fix |
-|-------|-----|
-| `Import "IPython.display" could not be resolved` | `uv add ipython` |
-| `Import "nest_asyncio" could not be resolved` | `uv add nest-asyncio` |
-| `Import "langchain_community.agent_toolkits" could not be resolved` | `uv add langchain-community` |
-| `Import "langchain_community.tools.playwright.utils" could not be resolved` | `uv add langchain-community` |
-
-To install all dependencies at once:
-
-```bash
-uv add ipython nest-asyncio langchain-community beautifulsoup4 lxml
+```powershell
+python -m playwright install chromium
 ```
 
-### Runtime Errors
+### Port already in use
 
-#### `ImportError: cannot import name 'Tool' from 'langchain.agents'`
+Stop previous app process, then restart.
 
-`Tool` has moved in newer versions of LangChain. Update the import in your code:
+### Graph recursion or timeout response in UI
 
-```python
-# Old (broken)
-from langchain.agents import Tool
-
-# Fixed
-from langchain_core.tools import Tool
-```
-
-#### `BrowserType.launch: Executable doesn't exist` / Playwright browsers not found
-
-Playwright requires browser binaries to be downloaded separately after installing the package. Run:
-
-```bash
-playwright install chromium
-```
-
-Or to install all browsers:
-
-```bash
-playwright install
-```
-
-#### `ImportError: No module named 'bs4'` / `FeatureNotFound: lxml`
-
-The `extract_text` Playwright tool requires `beautifulsoup4` and `lxml`:
-
-```bash
-uv add beautifulsoup4 lxml
-```
-
-#### `TypeError: ChatInterface.__init__() got an unexpected keyword argument 'type'`
-
-The `type` argument was removed from `gr.ChatInterface` in Gradio 6.x. Remove it:
-
-```python
-# Old (broken)
-gr.ChatInterface(chat, type="messages").launch()
-
-# Fixed
-gr.ChatInterface(chat).launch()
-```
-
-#### `TypeError: _patch_asyncio.<locals>.run() got an unexpected keyword argument 'loop_factory'`
-
-`nest_asyncio` patches `asyncio.run()` globally but doesn't support the `loop_factory` kwarg used by uvicorn/Gradio on Python 3.12+. Remove `nest_asyncio` entirely and use `asyncio.run()` directly for async tasks instead:
-
-```python
-# Remove these lines:
-import nest_asyncio
-nest_asyncio.apply()
-
-# Replace:
-asyncio.get_event_loop().run_until_complete(run_browser_tasks())
-# With:
-asyncio.run(run_browser_tasks())
-```
+Use clearer success criteria and simpler task wording. If needed, click Reset and retry.
 
